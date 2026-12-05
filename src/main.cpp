@@ -1,3 +1,6 @@
+#include "engine/core/clock.h"
+#include "engine/core/scene.h"
+#include "engine/core/timestep.h"
 #include "engine/input/input.h"
 #include "engine/platform/window.h"
 #include "engine/renderer/color.h"
@@ -7,6 +10,7 @@
 #include <thread>
 
 #include "flags.h"
+#include "scenes/overworld_scene.h"
 
 int main(void) {
   engine::platform::WindowProps window_props;
@@ -17,21 +21,35 @@ int main(void) {
   auto window = engine::platform::Window::Create(window_props);
   // Error cases
   if (!window) {
-  	return 1;
+    return 1;
   }
   engine::input::Input::SetTargetWindow(window.get());
   if (!engine::renderer::PrimitiveRenderer::Initialize()) {
-  	return 1;
+    return 1;
   }
 
   engine::renderer::RenderCommand::SetViewport(0, 0, window->GetWidth(), window->GetHeight());
 
+  engine::core::SceneManager scene_manager;
+  scene_manager.RegisterScene("overworld", std::make_unique<scenes::OverworldScene>());
+  scene_manager.SwitchTo("overworld");
+
+  engine::core::Clock clock;
   while (!window->ShouldClose()) {
-  	window->OnUpdate();
-	
+    const engine::core::Timestep dt = clock.Tick();
+    scene_manager.Update(dt);
+
     engine::renderer::RenderCommand::SetClearColor(
-    	engine::renderer::Color(0.09f, 0.11f, 0.15f, 1.0f));
+        engine::renderer::Color(0.08f, 0.10f, 0.14f, 1.0f));
     engine::renderer::RenderCommand::Clear();
+
+    engine::renderer::PrimitiveRenderer::BeginBatch(static_cast<float>(window->GetWidth()),
+                                                    static_cast<float>(window->GetHeight()));
+
+    scene_manager.Render();
+
+    engine::renderer::PrimitiveRenderer::EndBatch();
+    window->OnUpdate();
   }
 
   engine::renderer::PrimitiveRenderer::Shutdown();
