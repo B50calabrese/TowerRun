@@ -4,6 +4,7 @@
 #include "engine/core/log.h"
 #include "engine/core/scene.h"
 #include "engine/core/timestep.h"
+#include "engine/ecs/registry.h"
 
 namespace scenes {
 
@@ -12,7 +13,7 @@ namespace scenes {
  */
 class OverworldScene : public engine::core::Scene {
  public:
-  void OnEnter() {}
+  void OnEnter();
 
   void OnExit() {}
 
@@ -21,8 +22,11 @@ class OverworldScene : public engine::core::Scene {
   }
 
   void OnRender();
+
+ private:
+  engine::ecs::Registry registry_;
 };
 
-} // namespace scenes
+}  // namespace scenes
 
 #endif  // SCENES_OVERWORLD_SCENE_H_
