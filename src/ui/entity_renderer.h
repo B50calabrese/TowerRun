@@ -10,7 +10,7 @@ namespace ui {
  */
 class EntityRenderer {
  public:
-  static void Render(const engine::ecs::Registry& registry);
+  static void Render(engine::ecs::Registry& registry);
 };
 
 }  // namespace ui

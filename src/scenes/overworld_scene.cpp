@@ -4,7 +4,6 @@
 #include "engine/math/vector2.h"
 #include "engine/renderer/color.h"
 #include "engine/renderer/primitive_renderer.h"
-#include "engine/renderer/render_command.h"
 
 #include "ui/entity_renderer.h"
 
@@ -21,11 +20,6 @@ void OverworldScene::OnEnter() {
 
 void OverworldScene::OnRender() {
   engine::renderer::PrimitiveRenderer::BeginBatch(1280, 720, false);
-  registry_.GetView<engine::ecs::Transform2DComponent>().Each(
-      [](engine::ecs::EntityId, const engine::ecs::Transform2DComponent& tf) {
-        engine::renderer::PrimitiveRenderer::DrawQuad(tf.position, tf.scale,
-                                                    engine::renderer::Color::White());
-      });
   ui::EntityRenderer::Render(registry_);
   engine::renderer::PrimitiveRenderer::EndBatch();
 }
